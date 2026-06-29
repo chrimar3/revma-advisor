@@ -1,0 +1,9 @@
+{
+  "variablePerKwh": 0.03981,
+  "capacityPerKvaYear": 6.21,
+  "efkPerKwh": 0.0022,
+  "vatRate": 0.06,
+  "source": "Derived from Protergia residential bill, billing period 02/03/2026–01/04/2026 (post 01/03/2026 ΑΔΜΗΕ revision per ΡΑΑΕΥ E-189/2025). Components per kWh: ΑΔΜΗΕ 0.01151 + ΔΕΔΔΗΕ(energy) 0.00339 + ΥΚΩ 0.00690 + ΕΤΜΕΑΡ 0.01700 + λοιπές 0.0001 + ΔΕΤΕ ~0.0009. ΔΕΔΔΗΕ capacity 6.21 €/kVA/year. VAT 6%.",
+  "asOf": "2026-05-07",
+  "disclaimer": "Regulated charges change by ΡΑΑΕΥ decision. Verify current values on your latest bill or energycost.gr."
+}

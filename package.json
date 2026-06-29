@@ -1,0 +1,32 @@
+{
+  "name": "revma-advisor",
+  "version": "0.1.0",
+  "description": "Honest, bill-reading electricity-tariff advisor for the Greek market. Deterministic core + thin LLM edges. A capability showcase by Arogos.ai.",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "demo": "REVMA_ADVISOR=deterministic bun run src/headless.ts",
+    "advise": "bun run src/cli.ts",
+    "refresh": "bun run src/data/ingest.ts --live",
+    "seed": "bun run src/data/ingest.ts",
+    "test": "bun test"
+  },
+  "keywords": [
+    "energy",
+    "electricity",
+    "greece",
+    "raaey",
+    "tariff",
+    "claude",
+    "agent",
+    "showcase"
+  ],
+  "author": "Arogos.ai",
+  "devDependencies": {
+    "@types/bun": "latest",
+    "typescript": "^5.6.0"
+  },
+  "optionalDependencies": {
+    "@anthropic-ai/sdk": "^0.32.0"
+  }
+}

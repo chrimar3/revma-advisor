@@ -1,0 +1,5 @@
+node_modules/
+data/tariffs.cache.json
+*.log
+.env
+.DS_Store

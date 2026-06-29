@@ -1,0 +1,9 @@
+{
+  "kwhPerMonth": 109,
+  "kvaPower": 8,
+  "onTimePayment": true,
+  "requireNoExitPenalty": false,
+  "nightShare": 0,
+  "lifeContext": "Single occupant, very low use — the standing charge (πάγιο) dominates the bill",
+  "currentTariffId": "protergia-value-secure-12m"
+}

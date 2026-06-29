@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ρεύμα · ειλικρινής σύμβουλος τιμολογίων</title>
+<meta name="description" content="Βάλε την κατανάλωσή σου σε kWh και δες ποιο τιμολόγιο ρεύματος σε συμφέρει — με ντετερμινιστικό υπολογισμό, ξεχωριστά τα κυμαινόμενα (+ΜΔ), και παραπομπή στη ΡΑΑΕΥ. Τίποτα δεν φεύγει από τον browser σου." />
+<style>
+  :root{
+    /* ΡΑΑΕΥ colour taxonomy = the subject's own vernacular, used semantically */
+    --blue:#2D6CDF; --green:#2B9D6E; --yellow:#C7891A; --orange:#E2622B;
+    --ink:#161A2E; --muted:#5A6072; --paper:#F5F6F8; --card:#FFFFFF;
+    --line:#E4E7EC; --line-strong:#CDD2DB;
+    --accent:#1F2547; /* chrome */
+    --radius:14px;
+    --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);
+    line-height:1.5;font-size:16px;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:760px;margin:0 auto;padding:20px 18px 64px}
+  a{color:var(--blue)}
+  h1,h2,h3{line-height:1.2;margin:0}
+  .tnum{font-variant-numeric:tabular-nums;font-family:var(--mono)}
+
+  /* Hero */
+  header{padding:14px 0 22px;border-bottom:1px solid var(--line)}
+  .mark{font-weight:800;font-size:30px;letter-spacing:-.02em}
+  .mark .spark{color:var(--orange)}
+  .tag{color:var(--muted);margin-top:6px;font-size:15px}
+  .privacy{display:inline-flex;gap:7px;align-items:center;margin-top:12px;
+    font-size:12.5px;color:var(--green);background:#EAF6F0;border:1px solid #CDE9DD;
+    padding:5px 10px;border-radius:999px}
+  .privacy::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--green)}
+
+  /* Form */
+  form{margin:22px 0 8px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .field label{display:block;font-size:12.5px;font-weight:600;color:var(--muted);
+    text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px}
+  .field input[type=number]{width:100%;padding:12px 12px;border:1px solid var(--line-strong);
+    border-radius:10px;font-size:17px;font-family:var(--mono);background:var(--card);color:var(--ink)}
+  .field input:focus-visible{outline:2px solid var(--blue);outline-offset:1px;border-color:var(--blue)}
+  .hint{font-size:12px;color:var(--muted);margin-top:5px}
+  .toggles{display:flex;flex-wrap:wrap;gap:14px;margin:14px 0 4px}
+  .toggle{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--ink)}
+  .toggle input{width:18px;height:18px;accent-color:var(--accent)}
+  .go{margin-top:16px;width:100%;padding:14px;border:0;border-radius:10px;
+    background:var(--accent);color:#fff;font-size:16px;font-weight:700;cursor:pointer}
+  .go:hover{background:#161B38}
+  .go:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+
+  /* Self-test banner */
+  #selftest{display:none;margin:14px 0;padding:10px 12px;border-radius:8px;
+    font-size:13px;background:#FDEAEA;border:1px solid #F3B7B7;color:#8B1E1E}
+
+  /* Results */
+  .results{margin-top:26px}
+  .headline{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--green);
+    border-radius:var(--radius);padding:18px;margin-bottom:18px}
+  .headline .k{font-size:12.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+  .headline .name{font-size:19px;font-weight:750;margin:4px 0 2px}
+  .headline .big{font-size:34px;font-weight:800;margin:8px 0 2px}
+  .headline .save{color:var(--green);font-weight:650;font-size:15px}
+  .headline .note{margin-top:11px;font-size:13px;color:var(--muted);background:#F1F2F5;
+    border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+
+  .subhead{display:flex;align-items:baseline;gap:8px;margin:22px 0 10px}
+  .subhead h3{font-size:14px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+  .subhead .rule{flex:1;height:1px;background:var(--line)}
+
+  .row{background:var(--card);border:1px solid var(--line);border-radius:12px;
+    padding:13px 14px;margin-bottom:9px;display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:center}
+  .row.floor{background:#FCFAF4;border-style:dashed;border-color:var(--line-strong)}
+  .row.excluded{opacity:.55}
+  .row .who{display:flex;align-items:center;gap:9px;min-width:0}
+  .chip{width:10px;height:10px;border-radius:3px;flex:0 0 auto}
+  .chip.BLUE{background:var(--blue)} .chip.GREEN{background:var(--green)}
+  .chip.YELLOW{background:var(--yellow)} .chip.ORANGE{background:var(--orange)}
+  .who .nm{font-weight:650;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .who .pv{font-size:12px;color:var(--muted)}
+  .amt{text-align:right;white-space:nowrap}
+  .amt .m{font-weight:750;font-size:17px}
+  .amt .y{font-size:12px;color:var(--muted)}
+  .flags{grid-column:1 / -1;display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+  .flag{font-size:11.5px;color:var(--muted);background:#F1F2F5;border:1px solid var(--line);
+    padding:2px 8px;border-radius:999px}
+  .flag.warn{color:#8a5a00;background:#FBF3E0;border-color:#EBD9AE}
+  .flag.bad{color:#8B1E1E;background:#FDEAEA;border-color:#F3B7B7}
+
+  details.calc{margin:14px 0 2px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+  details.calc summary{cursor:pointer;padding:11px 14px;font-size:13.5px;font-weight:600;color:var(--accent)}
+  details.calc .body{padding:0 14px 14px}
+  table.bd{width:100%;border-collapse:collapse;font-size:13px}
+  table.bd td{padding:5px 0;border-bottom:1px dashed var(--line)}
+  table.bd td:last-child{text-align:right;font-family:var(--mono)}
+  table.bd tr.total td{font-weight:750;border-bottom:0;padding-top:9px}
+
+  .verify{margin-top:20px;background:#EEF3FF;border:1px solid #CFDDFB;border-radius:var(--radius);padding:16px}
+  .verify a.cta{display:inline-block;margin-top:8px;background:var(--blue);color:#fff;
+    text-decoration:none;font-weight:650;padding:10px 14px;border-radius:9px}
+  .stale{margin-top:14px;padding:10px 12px;border-radius:8px;font-size:13px;
+    background:#FBF3E0;border:1px solid #EBD9AE;color:#7a5300;display:none}
+
+  /* Static methodology (crawlable) */
+  .method{margin-top:40px;border-top:1px solid var(--line);padding-top:24px;color:var(--ink)}
+  .method h2{font-size:18px;margin-bottom:10px}
+  .method p{color:var(--muted);font-size:14.5px;margin:0 0 12px}
+  .method b{color:var(--ink)}
+  footer{margin-top:30px;border-top:1px solid var(--line);padding-top:18px;
+    font-size:12.5px;color:var(--muted)}
+  footer .disc{margin-bottom:8px}
+  @media (max-width:480px){ .grid{grid-template-columns:1fr} .mark{font-size:26px} .headline .big{font-size:30px} }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="mark">ρεύμα<span class="spark">.</span></div>
+    <div class="tag">Ειλικρινής σύμβουλος τιμολογίων ρεύματος. Βάλε την κατανάλωσή σου — δες τι σε συμφέρει, χωρίς προμήθειες και χωρίς ωραιοποίηση.</div>
+    <span class="privacy">Τίποτα δεν φεύγει από τον browser σου</span>
+  </header>
+
+  <div id="selftest" role="alert"></div>
+
+  <form id="f" novalidate>
+    <div class="grid">
+      <div class="field">
+        <label for="kwh">Μέση κατανάλωση (kWh/μήνα)</label>
+        <input id="kwh" type="number" inputmode="decimal" min="1" step="1" placeholder="π.χ. 254" required />
+        <div class="hint">Βάλε τον μέσο όρο 6–9 μηνών, όχι έναν μήνα.</div>
+      </div>
+      <div class="field">
+        <label for="kva">Ισχύς παροχής (kVA)</label>
+        <input id="kva" type="number" inputmode="decimal" min="1" step="1" value="8" />
+        <div class="hint">Συνήθως 8 (μονοφασική). Στον λογαριασμό σου.</div>
+      </div>
+    </div>
+    <div class="toggles">
+      <label class="toggle"><input id="ontime" type="checkbox" checked /> Πληρώνω στην ώρα μου (έκπτωση συνέπειας)</label>
+      <label class="toggle"><input id="norhtra" type="checkbox" /> Μόνο χωρίς ρήτρα</label>
+    </div>
+    <button class="go" type="submit">Υπολόγισε</button>
+  </form>
+
+  <section class="results" id="out" aria-live="polite"></section>
+
+  <section class="method">
+    <h2>Πώς δουλεύει</h2>
+    <p>Τα νούμερα βγαίνουν από <b>ντετερμινιστικό κώδικα</b>, όχι από AI. Κανένα μοντέλο δεν υπολογίζει ευρώ — ο υπολογισμός είναι μια καθαρή, ελεγμένη συνάρτηση που αναπαράγει πραγματικό λογαριασμό στο σεντ (πλην των ρυθμιζόμενων που είναι ίδιες για όλους).</p>
+    <p>Τα <b>κυμαινόμενα (+ΜΔ)</b> τιμολόγια εμφανίζονται <b>ξεχωριστά</b>: η τιμή τους είναι <b>floor</b>, όχι τελική — ανεβαίνει με τον μηχανισμό διακύμανσης κάθε μήνα. Δεν τα κατατάσσουμε σαν εγγυημένα φθηνότερα.</p>
+    <p>Τα ποσά αφορούν <b>μόνο την ενέργεια</b> (χωρίς δημοτικά/ΕΡΤ ~14€/μήνα, ίδια για όλους). Επιβεβαίωσε πάντα την τρέχουσα τιμή στο επίσημο εργαλείο της ΡΑΑΕΥ πριν αλλάξεις πάροχο.</p>
+  </section>
+
+  <footer>
+    <div class="disc">Εκπαιδευτικό/illustrative εργαλείο — όχι επίσημη τιμολόγηση, χωρίς προμήθειες από παρόχους. Τιμές: στιγμιότυπο <span id="asof" class="tnum"></span>. Πηγή: <a href="https://invoices.rae.gr/oikiako/" target="_blank" rel="noopener">invoices.rae.gr</a>.</div>
+    <div>Φτιάχτηκε από <a href="https://arogos.ai" target="_blank" rel="noopener">Arogos.ai</a> · ο κώδικας υπολογισμού είναι ντετερμινιστικός & open.</div>
+  </footer>
+</div>
+
+<script>
+/* ---- Data (mirror of data/tariffs.seed.json + regulated.json; asOf stamped) ---- */
+const AS_OF = "2026-06";
+const REG = { variablePerKwh:0.03981, capacityPerKvaYear:6.21, efkPerKwh:0.0022, vatRate:0.06 };
+const CURRENT_ID = "protergia-value-secure-12m";
+const TARIFFS = [
+  {id:"protergia-value-secure-12m",provider:"Protergia",name:"Value Secure 12M (τρέχον)",color:"BLUE",pricePerKwh:0.169,standing:9.9,loyalty:0.07,md:false,rhtra:true,months:12},
+  {id:"eunice-home-flow-x",provider:"EUNICE",name:"Home Flow X",color:"YELLOW",pricePerKwh:0.0765,standing:null,loyalty:0,md:false,rhtra:false,months:null},
+  {id:"solar-s1",provider:"Solar Energy",name:"Οικιακό S1",color:"YELLOW",pricePerKwh:0.0895,standing:0,loyalty:0.00895,md:false,rhtra:false,months:null},
+  {id:"solar-s1-plus",provider:"Solar Energy",name:"Οικιακό S1+",color:"YELLOW",pricePerKwh:0.0852,standing:4.5,loyalty:0.0213,md:false,rhtra:false,months:null},
+  {id:"heron-yellow-free",provider:"ΗΡΩΝ",name:"Yellow Free Home",color:"YELLOW",pricePerKwh:0.084,standing:0,loyalty:0,md:true,rhtra:false,months:12},
+  {id:"elinoil-home-zero",provider:"ΕΛΙΝΟΙΛ",name:"Power On! Home Zero",color:"YELLOW",pricePerKwh:0.0959,standing:0,loyalty:0,md:true,rhtra:false,months:null},
+  {id:"heron-protect-home",provider:"ΗΡΩΝ",name:"Protect Home",color:"YELLOW",pricePerKwh:0.0825,standing:5.5,loyalty:0,md:true,rhtra:false,months:12},
+  {id:"eunice-eidiko",provider:"EUNICE",name:"Ειδικό",color:"GREEN",pricePerKwh:0.117,standing:null,loyalty:0,md:false,rhtra:false,months:null},
+  {id:"dei-g1-eidiko",provider:"ΔΕΗ",name:"Γ1/Γ1Ν Ειδικό",color:"GREEN",pricePerKwh:0.138,tiers:[{uptoKwh:200,price:0.138},{uptoKwh:null,price:0.154}],standing:null,loyalty:0,md:false,rhtra:false,months:null},
+  {id:"dei-myhome-enter",provider:"ΔΕΗ",name:"myHome Enter",color:"BLUE",pricePerKwh:0.145,standing:5,loyalty:0,md:false,rhtra:true,months:12},
+  {id:"heron-blue-smart",provider:"ΗΡΩΝ",name:"Blue Smart Home",color:"BLUE",pricePerKwh:0.138,standing:11.9,loyalty:0,md:false,rhtra:true,months:12},
+];
+
+/* ---- Deterministic core (faithful port of src/core/calculator.ts + ranker.ts) ---- */
+function supplyEnergy(t, kwh, onTime){
+  const disc = onTime ? (t.loyalty||0) : 0;
+  if(t.tiers && t.tiers.length){
+    let rem=kwh, prev=0, cost=0;
+    for(const tier of t.tiers){
+      const upper = tier.uptoKwh==null ? Infinity : tier.uptoKwh;
+      const span = Math.min(rem, upper-prev);
+      if(span>0){ cost += span*Math.max(0,tier.price-disc); rem-=span; prev=upper; }
+      if(rem<=0) break;
+    }
+    if(rem>0){ const last=t.tiers[t.tiers.length-1]; cost += rem*Math.max(0,last.price-disc); }
+    return cost;
+  }
+  return kwh*Math.max(0,t.pricePerKwh-disc);
+}
+function calcMonthly(t, p, reg){
+  const se = supplyEnergy(t, p.kwh, p.onTime);
+  const unknownCostFields = []; if(t.standing==null) unknownCostFields.push("πάγιο");
+  const standing = t.standing==null ? 0 : t.standing;
+  const supply = se + standing;
+  const regVar = reg.variablePerKwh*p.kwh;
+  const regCap = reg.capacityPerKvaYear*p.kva/12;
+  const efk = reg.efkPerKwh*p.kwh;
+  const preVat = supply+regVar+regCap+efk;
+  const vat = preVat*reg.vatRate;
+  const monthly = preVat+vat;
+  return {se,standing,regVar,regCap,efk,vat,preVat,monthly,annual:monthly*12,
+    eff:se/p.kwh,isFloor:!!t.md,unknownCostFields,isLowerBound:unknownCostFields.length>0};
+}
+function evaluate(t,p,reg){
+  const cost=calcMonthly(t,p,reg);
+  const excl=[], flags=[];
+  if(p.norhtra && t.rhtra) excl.push("έχει ρήτρα");
+  if(t.md) flags.push({t:"+ΜΔ: τιμή-floor",k:"warn"});
+  if(t.rhtra) flags.push({t:"ρήτρα",k:"bad"});
+  if(cost.isLowerBound) flags.push({t:"≥ κάτω όριο: "+cost.unknownCostFields.join(", ")+" ανεπιβεβαίωτο",k:"warn"});
+  else if(t.standing===0) flags.push({t:"μηδενικό πάγιο",k:""});
+  if(t.months==null) flags.push({t:"αορίστου",k:""});
+  return {t,cost,eligible:excl.length===0,excl,flags};
+}
+function rank(tariffs,p,reg){
+  return tariffs.map(t=>evaluate(t,p,reg)).sort((a,b)=>{
+    if(a.eligible!==b.eligible) return a.eligible?-1:1;
+    const au=a.cost.isFloor||a.cost.isLowerBound, bu=b.cost.isFloor||b.cost.isLowerBound;
+    if(au!==bu) return au?1:-1;
+    return a.cost.monthly-b.cost.monthly;
+  });
+}
+
+/* ---- Format (Greek) ---- */
+const eur=n=>n.toFixed(2).replace(".",",")+"€";
+const kwhp=n=>n.toFixed(5).replace(".",",");
+
+/* ---- Self-test: the browser copy must match the tested CLI numbers ---- */
+(function selftest(){
+  const cur=TARIFFS.find(x=>x.id===CURRENT_ID);
+  const checks=[
+    ["Protergia @228", calcMonthly(cur,{kwh:228,kva:8,onTime:true},REG).monthly, 48.96],
+    ["EUNICE @254", calcMonthly(TARIFFS[1],{kwh:254,kva:8,onTime:true},REG).monthly, 36.30],
+    ["SolarS1 @254", calcMonthly(TARIFFS[2],{kwh:254,kva:8,onTime:true},REG).monthly, 37.39],
+    ["Protergia @254", calcMonthly(cur,{kwh:254,kva:8,onTime:true},REG).monthly, 52.85],
+  ];
+  const fails=checks.filter(([n,got,exp])=>Math.abs(got-exp)>0.05);
+  if(fails.length){
+    const b=document.getElementById("selftest");
+    b.style.display="block";
+    b.textContent="⚠ Σφάλμα self-test: ο υπολογισμός αποκλίνει από τον ελεγμένο πυρήνα ("+
+      fails.map(f=>f[0]+": "+f[1].toFixed(2)+"≠"+f[2]).join(", ")+"). Μην εμπιστεύεσαι τα αποτελέσματα.";
+    console.error("SELF-TEST FAILED", fails);
+  } else { console.log("self-test ok", checks.map(c=>c[0])); }
+})();
+
+/* ---- Render ---- */
+function rowEl(r, idx){
+  const t=r.t, c=r.cost;
+  const el=document.createElement("div");
+  el.className="row"+(c.isFloor?" floor":"")+(r.eligible?"":" excluded");
+  const flags=r.flags.map(f=>`<span class="flag ${f.k}">${f.t}</span>`).join("")+
+    (r.eligible?"":`<span class="flag bad">εκτός: ${r.excl.join(", ")}</span>`);
+  el.innerHTML=`
+    <div class="who">
+      <span class="chip ${t.color}" title="${t.color}"></span>
+      <span style="min-width:0">
+        <span class="nm">${t.provider} · ${t.name}</span><br>
+        <span class="pv tnum">${kwhp(c.eff)} €/kWh${t.standing==null?" · πάγιο ανεπιβεβ.":" · πάγιο "+eur(t.standing)}</span>
+      </span>
+    </div>
+    <div class="amt"><div class="m tnum">${c.isLowerBound?"από ":""}${eur(c.monthly)}${c.isFloor?"＋":""}</div><div class="y tnum">${eur(c.annual)}/χρ</div></div>
+    <div class="flags">${flags}</div>`;
+  return el;
+}
+function breakdown(r,p){
+  const c=r.cost;
+  return `<details class="calc"><summary>Δες τον υπολογισμό — ${r.t.provider} ${r.t.name}</summary>
+  <div class="body"><table class="bd">
+    <tr><td>Προμήθεια ενέργειας (${p.kwh}×${kwhp(c.eff)})</td><td>${eur(c.se)}</td></tr>
+    <tr><td>Πάγιο${c.isLowerBound?" (ανεπιβεβαίωτο — υπολογίστηκε 0)":""}</td><td>${eur(c.standing)}</td></tr>
+    <tr><td>Ρυθμιζόμενες (μεταβλητές, ${p.kwh}×${kwhp(REG.variablePerKwh)})</td><td>${eur(c.regVar)}</td></tr>
+    <tr><td>ΔΕΔΔΗΕ ισχύος (${REG.capacityPerKvaYear}×${p.kva}/12)</td><td>${eur(c.regCap)}</td></tr>
+    <tr><td>ΕΦΚ</td><td>${eur(c.efk)}</td></tr>
+    <tr><td>ΦΠΑ 6%</td><td>${eur(c.vat)}</td></tr>
+    <tr class="total"><td>Σύνολο ενέργειας/μήνα</td><td>${eur(c.monthly)}</td></tr>
+  </table>
+  <p class="hint">Σημ.: οι ρυθμιζόμενες είναι προσεγγιστικές (η ΥΚΩ είναι κλιμακωτή) — αλλά είναι <b>ίδιες για όλους τους παρόχους</b>, οπότε η <b>κατάταξη δεν επηρεάζεται</b>. Χωρίς δημοτικά/ΕΡΤ.</p>
+  </div></details>`;
+}
+function render(p){
+  const out=document.getElementById("out");
+  const ranked=rank(TARIFFS,p,REG);
+  const eligible=ranked.filter(r=>r.eligible);
+  const confident=eligible.filter(r=>!r.cost.isFloor && !r.cost.isLowerBound);
+  const lowerBounds=eligible.filter(r=>r.cost.isLowerBound && !r.cost.isFloor);
+  const floors=eligible.filter(r=>r.cost.isFloor);
+  const top=confident[0];
+  const current=ranked.find(r=>r.t.id===CURRENT_ID);
+  out.innerHTML="";
+
+  if(top){
+    const save=current?current.cost.monthly-top.cost.monthly:0;
+    const excludedCount=ranked.filter(r=>!r.eligible).length;
+    const cheaperLB=lowerBounds.find(r=>r.cost.monthly<top.cost.monthly);
+    let note="";
+    if(!top.t.rhtra) note+="Η #1 βέβαιη επιλογή είναι ήδη χωρίς ρήτρα.";
+    if(cheaperLB) note+=(note?" ":"")+`Το ${cheaperLB.t.provider} ${cheaperLB.t.name} δείχνει χαμηλότερο (από ${eur(cheaperLB.cost.monthly)}) αλλά έχει ανεπιβεβαίωτο πάγιο — δες πιο κάτω.`;
+    if(p.norhtra) note+=(note?" ":"")+`Φίλτρο «χωρίς ρήτρα» ενεργό — ${excludedCount} τιμολόγια με ρήτρα μπήκαν στο «Εκτός κριτηρίων» πιο κάτω.`;
+    const h=document.createElement("div"); h.className="headline";
+    h.innerHTML=`<div class="k">Καλύτερη βέβαιη επιλογή</div>
+      <div class="name"><span class="chip ${top.t.color}" style="display:inline-block;vertical-align:middle;margin-right:6px"></span>${top.t.provider} · ${top.t.name}</div>
+      <div class="big tnum">${eur(top.cost.monthly)}<span style="font-size:15px;color:var(--muted);font-weight:600">/μήνα</span></div>
+      ${current&&save>0?`<div class="save">≈ ${eur(save)}/μήνα φθηνότερα από το τρέχον (${eur(current.cost.monthly)})</div>`:``}
+      ${note?`<div class="note">${note}</div>`:""}`;
+    out.appendChild(h);
+    out.insertAdjacentHTML("beforeend", breakdown(top,p));
+  }
+
+  const secClean=document.createElement("div");
+  secClean.innerHTML=`<div class="subhead"><h3>Βέβαιες τιμές</h3><span class="rule"></span></div>`;
+  confident.forEach((r,i)=>secClean.appendChild(rowEl(r,i)));
+  out.appendChild(secClean);
+
+  if(lowerBounds.length){
+    const secL=document.createElement("div");
+    secL.innerHTML=`<div class="subhead"><h3>Ίσως φθηνότερα — αλλά ανεπιβεβαίωτα (κάτω όριο)</h3><span class="rule"></span></div>`;
+    lowerBounds.forEach((r,i)=>secL.appendChild(rowEl(r,i)));
+    out.appendChild(secL);
+  }
+
+  if(floors.length){
+    const secF=document.createElement("div");
+    secF.innerHTML=`<div class="subhead"><h3>Κυμαινόμενα (+ΜΔ) — τιμή-floor, όχι τελική</h3><span class="rule"></span></div>`;
+    floors.forEach((r,i)=>secF.appendChild(rowEl(r,i)));
+    out.appendChild(secF);
+  }
+
+  const excluded=ranked.filter(r=>!r.eligible);
+  if(excluded.length){
+    const secX=document.createElement("div");
+    secX.innerHTML=`<div class="subhead"><h3>Εκτός κριτηρίων</h3><span class="rule"></span></div>`;
+    excluded.forEach((r,i)=>secX.appendChild(rowEl(r,i)));
+    out.appendChild(secX);
+  }
+
+  /* staleness + verify */
+  const stale=monthsSince(AS_OF)>2;
+  out.insertAdjacentHTML("beforeend",
+    `<div class="stale" style="display:${stale?"block":"none"}">⚠ Οι τιμές είναι στιγμιότυπο ${AS_OF} και ίσως έχουν αλλάξει. Δες τρέχουσες στη ΡΑΑΕΥ.</div>
+     <div class="verify"><b>Πριν αλλάξεις πάροχο, επιβεβαίωσε.</b><br>
+     Αυτό είναι illustrative — η επίσημη, δωρεάν σύγκριση είναι της ΡΑΑΕΥ.
+     <br><a class="cta" href="https://energycost.gr" target="_blank" rel="noopener">Άνοιξε energycost.gr →</a></div>`);
+}
+function monthsSince(ym){
+  const [y,m]=ym.split("-").map(Number); const now=new Date();
+  return (now.getFullYear()-y)*12+(now.getMonth()+1-m);
+}
+
+/* ---- Wiring + shareable URL state ---- */
+const $=id=>document.getElementById(id);
+function readForm(){
+  return {kwh:parseFloat($("kwh").value), kva:parseFloat($("kva").value)||8,
+    onTime:$("ontime").checked, norhtra:$("norhtra").checked};
+}
+function run(push){
+  const p=readForm();
+  if(!(p.kwh>0)){ $("kwh").focus(); return; }
+  render(p);
+  if(push){
+    try{
+      const q=new URLSearchParams({kwh:p.kwh,kva:p.kva,ontime:p.onTime?1:0,norhtra:p.norhtra?1:0});
+      history.replaceState(null,"","?"+q.toString());
+    }catch(_){ /* sandboxed iframe / file:// — shareable-URL sync unavailable, ignore */ }
+  }
+}
+$("f").addEventListener("submit",e=>{e.preventDefault();run(true);});
+$("asof").textContent=AS_OF;
+/* hydrate from URL (shareable links) */
+(function hydrate(){
+  const q=new URLSearchParams(location.search);
+  if(q.has("kwh")){
+    $("kwh").value=q.get("kwh"); if(q.has("kva"))$("kva").value=q.get("kva");
+    $("ontime").checked=q.get("ontime")!=="0"; $("norhtra").checked=q.get("norhtra")==="1";
+    run(false);
+  }
+})();
+</script>
+</body>
+</html>

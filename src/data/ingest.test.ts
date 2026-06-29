@@ -1,0 +1,39 @@
+/**
+ * ingest.test.ts — Feature 003 refresh orchestration (AC3, AC5).
+ *
+ * Uses a scratch REVMA_CACHE so the committed cache/seed are never touched.
+ * The live source is never called in tests (the fetch seam returns null offline,
+ * exercising the seed-fallback path — exactly AC3's "unreachable → seed + success").
+ */
+
+import { test, expect, describe, afterAll } from "bun:test";
+
+const SCRATCH = `/tmp/revma-test-cache-${process.pid}.json`;
+process.env.REVMA_CACHE = SCRATCH;
+
+const { refresh } = await import("./ingest.ts");
+
+afterAll(async () => {
+  try {
+    await Bun.file(SCRATCH).delete();
+  } catch {
+    /* best effort */
+  }
+});
+
+describe("refresh() — fallback + asOf stamp", () => {
+  // AC3 — offline/unreachable live source must fall back to seed and SUCCEED.
+  test("falls back to the seed and reports success when live is unavailable", async () => {
+    const r = await refresh({ live: true });
+    expect(r.source).toBe("seed");
+    expect(r.count).toBeGreaterThan(0);
+  });
+
+  // AC5 — every refresh stamps the cache with a publication month (YYYY-MM).
+  test("writes the cache with an asOf publication month", async () => {
+    await refresh({ live: false });
+    const cache = JSON.parse(await Bun.file(SCRATCH).text());
+    expect(cache.tariffs.length).toBeGreaterThan(0);
+    expect(cache._meta.asOf).toMatch(/^\d{4}-\d{2}$/);
+  });
+});

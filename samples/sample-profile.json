@@ -1,0 +1,9 @@
+{
+  "kwhPerMonth": 254,
+  "kvaPower": 8,
+  "onTimePayment": true,
+  "requireNoExitPenalty": false,
+  "nightShare": 0,
+  "lifeContext": "Athens apartment, two occupants, all-day consumption, staying put until ~Sept 2027 (12-month terms are fine)",
+  "currentTariffId": "protergia-value-secure-12m"
+}

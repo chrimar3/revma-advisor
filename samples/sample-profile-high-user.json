@@ -1,0 +1,9 @@
+{
+  "kwhPerMonth": 600,
+  "kvaPower": 8,
+  "onTimePayment": true,
+  "requireNoExitPenalty": false,
+  "nightShare": 0,
+  "lifeContext": "High-consumption household (e.g. electric heating) — per-kWh price dominates, πάγιο negligible",
+  "currentTariffId": "protergia-value-secure-12m"
+}

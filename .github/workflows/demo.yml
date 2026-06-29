@@ -1,0 +1,38 @@
+name: demo
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  demo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Install
+        run: bun install
+
+      - name: Test the trust anchor (calculator)
+        run: bun test
+
+      - name: Run headless demo (deterministic, no secrets)
+        env:
+          REVMA_ADVISOR: deterministic
+        run: bun run src/headless.ts
+
+      - name: Publish report to job summary
+        run: cat reports/sample-report.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload report artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: revma-sample-report
+          path: reports/sample-report.md

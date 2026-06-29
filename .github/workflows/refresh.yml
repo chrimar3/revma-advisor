@@ -1,0 +1,52 @@
+name: refresh-tariffs
+
+# Feature 003 — monthly ΡΑΑΕΥ refresh. Deterministic fetch + parse only.
+# NO `claude -p` here (Constitution I / plan §3): the automated path stays
+# deterministic and off the metered billing path. Mapping messy «Παρατηρήσεις»
+# free-text via Claude, if ever needed, is a separate human-in-the-loop run.
+
+on:
+  schedule:
+    # 06:00 UTC on the 2nd of each month — market changes on the 1st.
+    - cron: "0 6 2 * *"
+  workflow_dispatch:
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Install
+        run: bun install
+
+      - name: Guard the trust anchor before touching data
+        run: bun test
+
+      - name: Refresh from ΡΑΑΕΥ (fails closed to seed on any error)
+        run: bun run refresh
+
+      - name: Report what landed
+        run: |
+          echo '### Tariff refresh' >> "$GITHUB_STEP_SUMMARY"
+          node -e '
+            const c = require("./data/tariffs.cache.json");
+            const m = c._meta;
+            console.log(`- source: **${m.source}**  ·  asOf: **${m.asOf}**  ·  rows: **${c.tariffs.length}**`);
+            if (m.source === "seed") console.log("- ⚠️ live source unavailable — kept the committed seed snapshot.");
+          ' >> "$GITHUB_STEP_SUMMARY"
+
+      # The cache is .gitignored so a clean checkout always falls back to seed.
+      # Promotion of a real `source: raaey` pull into committed data is a deliberate
+      # human-in-the-loop step (review facts, no scores) — uploaded here for that review.
+      - name: Upload refreshed cache for review
+        uses: actions/upload-artifact@v4
+        with:
+          name: tariffs-cache
+          path: data/tariffs.cache.json
+          if-no-files-found: error
