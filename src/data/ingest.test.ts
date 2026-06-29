@@ -11,7 +11,7 @@ import { test, expect, describe, afterAll } from "bun:test";
 const SCRATCH = `/tmp/revma-test-cache-${process.pid}.json`;
 process.env.REVMA_CACHE = SCRATCH;
 
-const { refresh } = await import("./ingest.ts");
+const { refresh, promoteCapture } = await import("./ingest.ts");
 
 afterAll(async () => {
   try {
@@ -35,5 +35,15 @@ describe("refresh() — fallback + asOf stamp", () => {
     const cache = JSON.parse(await Bun.file(SCRATCH).text());
     expect(cache.tariffs.length).toBeGreaterThan(0);
     expect(cache._meta.asOf).toMatch(/^\d{4}-\d{2}$/);
+  });
+});
+
+describe("promoteCapture (T014) — validate & promote a browser capture", () => {
+  test("promotes the 2026-06 capture: 47 rankable + 34 pending, cache stamped", async () => {
+    const r = await promoteCapture("samples/raaey/oikiako-2026-06.full.json");
+    expect(r).toEqual({ rankable: 47, pending: 34, asOf: "2026-06" });
+    const cache = JSON.parse(await Bun.file(SCRATCH).text());
+    expect(cache.tariffs.length).toBe(47); // only the rankable set is cached
+    expect(cache._meta).toEqual(expect.objectContaining({ source: "raaey", asOf: "2026-06" }));
   });
 });

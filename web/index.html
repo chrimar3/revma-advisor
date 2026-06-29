@@ -162,23 +162,97 @@
 </div>
 
 <script>
-/* ---- Data (mirror of data/tariffs.seed.json + regulated.json; asOf stamped) ---- */
+/* ---- Data (live ΡΑΑΕΥ market via energycost.gr capture; GENERATED from the core — keep in sync) ---- */
 const AS_OF = "2026-06";
 const REG = { variablePerKwh:0.03981, capacityPerKvaYear:6.21, efkPerKwh:0.0022, vatRate:0.06 };
-const CURRENT_ID = "protergia-value-secure-12m";
+const CURRENT_ID = "";  // the live market has no "current" tariff
 const TARIFFS = [
-  {id:"protergia-value-secure-12m",provider:"Protergia",name:"Value Secure 12M (τρέχον)",color:"BLUE",pricePerKwh:0.169,standing:9.9,loyalty:0.07,md:false,rhtra:true,months:12},
-  {id:"eunice-home-flow-x",provider:"EUNICE",name:"Home Flow X",color:"YELLOW",pricePerKwh:0.0765,standing:null,loyalty:0,md:false,rhtra:false,months:null},
-  {id:"solar-s1",provider:"Solar Energy",name:"Οικιακό S1",color:"YELLOW",pricePerKwh:0.0895,standing:0,loyalty:0.00895,md:false,rhtra:false,months:null},
-  {id:"solar-s1-plus",provider:"Solar Energy",name:"Οικιακό S1+",color:"YELLOW",pricePerKwh:0.0852,standing:4.5,loyalty:0.0213,md:false,rhtra:false,months:null},
-  {id:"heron-yellow-free",provider:"ΗΡΩΝ",name:"Yellow Free Home",color:"YELLOW",pricePerKwh:0.084,standing:0,loyalty:0,md:true,rhtra:false,months:12},
-  {id:"elinoil-home-zero",provider:"ΕΛΙΝΟΙΛ",name:"Power On! Home Zero",color:"YELLOW",pricePerKwh:0.0959,standing:0,loyalty:0,md:true,rhtra:false,months:null},
-  {id:"heron-protect-home",provider:"ΗΡΩΝ",name:"Protect Home",color:"YELLOW",pricePerKwh:0.0825,standing:5.5,loyalty:0,md:true,rhtra:false,months:12},
-  {id:"eunice-eidiko",provider:"EUNICE",name:"Ειδικό",color:"GREEN",pricePerKwh:0.117,standing:null,loyalty:0,md:false,rhtra:false,months:null},
-  {id:"dei-g1-eidiko",provider:"ΔΕΗ",name:"Γ1/Γ1Ν Ειδικό",color:"GREEN",pricePerKwh:0.138,tiers:[{uptoKwh:200,price:0.138},{uptoKwh:null,price:0.154}],standing:null,loyalty:0,md:false,rhtra:false,months:null},
-  {id:"dei-myhome-enter",provider:"ΔΕΗ",name:"myHome Enter",color:"BLUE",pricePerKwh:0.145,standing:5,loyalty:0,md:false,rhtra:true,months:12},
-  {id:"heron-blue-smart",provider:"ΗΡΩΝ",name:"Blue Smart Home",color:"BLUE",pricePerKwh:0.138,standing:11.9,loyalty:0,md:false,rhtra:true,months:12},
+  {id:"ηρων-yellow-one-home-2",provider:"ΗΡΩΝ",name:"Yellow One Home 2",color:"YELLOW",pricePerKwh:0.15384,standing:5,loyalty:0.0234,md:true,rhtra:false,months:12},
+  {id:"δεη-myhome-4all",provider:"ΔΕΗ",name:"MyHome 4All",color:"YELLOW",pricePerKwh:0.13708,tiers:[{"uptoKwh":500,"price":0.13708},{"uptoKwh":null,"price":0.18692}],standing:5,loyalty:0.0031,md:true,rhtra:false,months:12,zone:"DAY_NIGHT"},
+  {id:"ηρων-yellow-value-home",provider:"ΗΡΩΝ",name:"Yellow Value HOME",color:"YELLOW",pricePerKwh:0.119,standing:9.9,loyalty:0,md:true,rhtra:false,months:12},
+  {id:"δεη-my-home-online-06.26",provider:"ΔΕΗ",name:"My Home Online 06.26",color:"BLUE",pricePerKwh:0.142,standing:3.5,loyalty:0,md:false,rhtra:false,months:12,zone:"DAY_NIGHT"},
+  {id:"protergia-value-bright",provider:"PROTERGIA",name:"Value Bright",color:"YELLOW",pricePerKwh:0.14767,standing:5,loyalty:0.01,md:true,rhtra:false,months:12},
+  {id:"enerwave-reward-saver",provider:"ENERWAVE",name:"Reward Saver",color:"YELLOW",pricePerKwh:0.199,standing:7.9,loyalty:0.07,md:true,rhtra:false,months:12},
+  {id:"protergia-value-sure-18m-3.0",provider:"PROTERGIA",name:"Value Sure 18M 3.0",color:"BLUE",pricePerKwh:0.233,standing:11.9,loyalty:0.114,md:false,rhtra:false,months:18},
+  {id:"ελινοιλ-ειδικό",provider:"ΕΛΙΝΟΙΛ",name:"Ειδικό",color:"GREEN",pricePerKwh:0.14287,standing:5,loyalty:0,md:false,rhtra:false,months:null},
+  {id:"protergia-value-sure-12m-3.0",provider:"PROTERGIA",name:"Value Sure 12M 3.0",color:"BLUE",pricePerKwh:0.244,standing:9.9,loyalty:0.115,md:false,rhtra:false,months:12},
+  {id:"eunice-ειδικό",provider:"EUNICE",name:"Ειδικό",color:"GREEN",pricePerKwh:0.14405,standing:5,loyalty:0,md:false,rhtra:false,months:null},
+  {id:"solar-energy-ειδικό",provider:"SOLAR ENERGY",name:"Ειδικό",color:"GREEN",pricePerKwh:0.1648,standing:5,loyalty:0.0183,md:false,rhtra:false,months:null},
+  {id:"protergia-value-lite-2.0",provider:"PROTERGIA",name:"Value Lite 2.0",color:"YELLOW",pricePerKwh:0.16267,standing:0,loyalty:0,md:true,rhtra:false,months:12},
+  {id:"ηρων-basic-home",provider:"ΗΡΩΝ",name:"BASIC HOME",color:"GREEN",pricePerKwh:0.16444,standing:5,loyalty:0.01684,md:false,rhtra:false,months:12},
+  {id:"enerwave-reward-night-saver",provider:"ENERWAVE",name:"Reward Night Saver",color:"YELLOW",pricePerKwh:0.21,standing:7.9,loyalty:0.07,md:true,rhtra:false,months:12,zone:"DAY_NIGHT"},
+  {id:"volton-volton-blue-flat-18m-v2",provider:"VOLTON",name:"Volton Blue Flat 18M v2",color:"BLUE",pricePerKwh:0.26,standing:18,loyalty:0.12098,md:false,rhtra:false,months:18},
+  {id:"δεη-ειδικό",provider:"ΔΕΗ",name:"Ειδικό",color:"GREEN",pricePerKwh:0.145,tiers:[{"uptoKwh":200,"price":0.145},{"uptoKwh":null,"price":0.17114}],standing:5,loyalty:0.0066,md:false,rhtra:false,months:null,zone:"DAY_NIGHT"},
+  {id:"nrg-nrg-fixed-on-time-1.0-18m-promo",provider:"NRG",name:"nrg fixed on time 1.0 18M promo",color:"BLUE",pricePerKwh:0.268,standing:11.9,loyalty:0.133,md:false,rhtra:false,months:18},
+  {id:"ote-estate-ειδικό",provider:"OTE ESTATE",name:"Ειδικό",color:"GREEN",pricePerKwh:0.19713,standing:5,loyalty:0.03913,md:false,rhtra:false,months:null},
+  {id:"eunice-home-secure",provider:"EUNICE",name:"Home Secure",color:"BLUE",pricePerKwh:0.19,standing:5,loyalty:0.031,md:false,rhtra:false,months:12},
+  {id:"protergia-value-special",provider:"PROTERGIA",name:"Value Special",color:"GREEN",pricePerKwh:0.225,standing:5,loyalty:0.066,md:false,rhtra:false,months:null},
+  {id:"protergia-value-standard",provider:"PROTERGIA",name:"Value Standard",color:"YELLOW",pricePerKwh:0.2041,standing:5,loyalty:0.0451,md:true,rhtra:false,months:12},
+  {id:"nrg-nrg-adjust-1.0-promo",provider:"NRG",name:"nrg adjust 1.0 promo",color:"BLUE",pricePerKwh:0.268,tiers:[{"uptoKwh":150,"price":0.268},{"uptoKwh":null,"price":0.268}],standing:7.95,loyalty:0.14,md:false,rhtra:false,months:12},
+  {id:"enerwave-reward-stable-18m",provider:"ENERWAVE",name:"Reward Stable 18M",color:"BLUE",pricePerKwh:0.26,standing:9.9,loyalty:0.111,md:false,rhtra:false,months:18},
+  {id:"ηρων-blue-generous-max-home-4",provider:"ΗΡΩΝ",name:"Blue Generous Max HOME 4",color:"BLUE",pricePerKwh:0.268,standing:11.9,loyalty:0.124,md:false,rhtra:false,months:18},
+  {id:"enerwave-reward-stable-max-12m",provider:"ENERWAVE",name:"Reward Stable Max 12M",color:"BLUE",pricePerKwh:0.26,standing:13.9,loyalty:0.121,md:false,rhtra:false,months:12},
+  {id:"volton-volton-blue-flat-v3",provider:"VOLTON",name:"Volton Blue Flat v3",color:"BLUE",pricePerKwh:0.26,standing:18,loyalty:0.10798,md:false,rhtra:false,months:12},
+  {id:"ζενιθ-power-home-pair",provider:"ΖΕΝΙΘ",name:"Power Home Pair",color:"BLUE",pricePerKwh:0.238,standing:14.9,loyalty:0.1,md:false,rhtra:false,months:12},
+  {id:"nrg-nrg-fixed-on-time-advanced-3.0",provider:"NRG",name:"nrg fixed on time advanced 3.0",color:"BLUE",pricePerKwh:0.268,standing:10.9,loyalty:0.115,md:false,rhtra:false,months:12},
+  {id:"ηρων-blue-generous-home-8",provider:"ΗΡΩΝ",name:"Blue Generous HOME 8",color:"BLUE",pricePerKwh:0.268,standing:10.9,loyalty:0.115,md:false,rhtra:false,months:12},
+  {id:"ηρων-blue-smart-home-2",provider:"ΗΡΩΝ",name:"Blue Smart HOME 2",color:"BLUE",pricePerKwh:0.268,tiers:[{"uptoKwh":150,"price":0.268},{"uptoKwh":null,"price":0.268}],standing:7.95,loyalty:0.13,md:false,rhtra:false,months:12},
+  {id:"ελινοιλ-power-on!-blue-home-12m",provider:"ΕΛΙΝΟΙΛ",name:"Power On! Blue Home 12M",color:"BLUE",pricePerKwh:0.1599,standing:8.9,loyalty:0,md:false,rhtra:false,months:12},
+  {id:"enerwave-reward-stable-12m",provider:"ENERWAVE",name:"Reward Stable 12M",color:"BLUE",pricePerKwh:0.26,standing:9.9,loyalty:0.101,md:false,rhtra:false,months:12},
+  {id:"enerwave-reward-stable-zero-12m",provider:"ENERWAVE",name:"Reward Stable Zero 12M",color:"BLUE",pricePerKwh:0.26,standing:0,loyalty:0.071,md:false,rhtra:false,months:12},
+  {id:"nrg-nrg-simple-3.0",provider:"NRG",name:"nrg simple 3.0",color:"YELLOW",pricePerKwh:0.179,standing:5,loyalty:0,md:true,rhtra:false,months:null},
+  {id:"volton-ειδικό",provider:"VOLTON",name:"Ειδικό",color:"GREEN",pricePerKwh:0.19909,standing:4.9,loyalty:0.01302,md:false,rhtra:false,months:null,benefit:{"type":"GIFT","valueEur":50,"note":"Δώρο 50€ για νέες αιτήσεις."}},
+  {id:"φυσικο-αεριο-ελληνικη-εταιρια-ενεργειας-ειδικό",provider:"ΦΥΣΙΚΟ ΑΕΡΙΟ ΕΛΛΗΝΙΚΗ ΕΤΑΙΡΙΑ ΕΝΕΡΓΕΙΑΣ",name:"Ειδικό",color:"GREEN",pricePerKwh:0.21834,standing:5,loyalty:0.02965,md:false,rhtra:false,months:24},
+  {id:"nrg-nrg-fixed-12m",provider:"NRG",name:"nrg fixed 12M",color:"BLUE",pricePerKwh:0.158,standing:15.9,loyalty:0,md:false,rhtra:false,months:12},
+  {id:"ηρων-blue-simple-home",provider:"ΗΡΩΝ",name:"Blue Simple HOME",color:"BLUE",pricePerKwh:0.158,standing:15.9,loyalty:0,md:false,rhtra:false,months:12},
+  {id:"φυσικο-αεριο-ελληνικη-εταιρια-ενεργειας-maxi-home-energy-save",provider:"ΦΥΣΙΚΟ ΑΕΡΙΟ ΕΛΛΗΝΙΚΗ ΕΤΑΙΡΙΑ ΕΝΕΡΓΕΙΑΣ",name:"MAXI Home Energy Save",color:"BLUE",pricePerKwh:0.209,standing:10.9,loyalty:0.035,md:false,rhtra:false,months:12},
+  {id:"enerwave-ειδικό",provider:"ENERWAVE",name:"Ειδικό",color:"GREEN",pricePerKwh:0.159,tiers:[{"uptoKwh":100,"price":0.159},{"uptoKwh":null,"price":0.2155}],standing:5,loyalty:0,md:false,rhtra:false,months:null},
+  {id:"nrg-ειδικό",provider:"NRG",name:"Ειδικό",color:"GREEN",pricePerKwh:0.25,standing:5,loyalty:0.051,md:false,rhtra:false,months:12},
+  {id:"ζενιθ-ειδικό",provider:"ΖΕΝΙΘ",name:"Ειδικό",color:"GREEN",pricePerKwh:0.23767,standing:5,loyalty:0.03867,md:false,rhtra:false,months:12},
+  {id:"solar-energy-οικιακό-fixed",provider:"SOLAR ENERGY",name:"Οικιακό FIXED",color:"BLUE",pricePerKwh:0.4,standing:10,loyalty:0.04,md:false,rhtra:false,months:12},
+  {id:"δεη-myhome4all-onerate",provider:"ΔΕΗ",name:"myHome4All OneRate",color:"YELLOW",pricePerKwh:0.1246,standing:7,loyalty:0,md:true,rhtra:false,months:12},
+  {id:"δεη-myhome4student",provider:"ΔΕΗ",name:"myHome4Student",color:"YELLOW",pricePerKwh:0.129,standing:3,loyalty:0.00387,md:true,rhtra:false,months:12},
+  {id:"ζενιθ-power-home-student",provider:"ΖΕΝΙΘ",name:"Power Home Student",color:"YELLOW",pricePerKwh:0.095,standing:5,loyalty:0,md:true,rhtra:false,months:12},
+  {id:"φυσικο-αεριο-ελληνικη-εταιρια-ενεργειας-ρεύμα-maxi-home-150",provider:"ΦΥΣΙΚΟ ΑΕΡΙΟ ΕΛΛΗΝΙΚΗ ΕΤΑΙΡΙΑ ΕΝΕΡΓΕΙΑΣ",name:"Ρεύμα MAXI Home 150",color:"YELLOW",pricePerKwh:0.129,standing:8.9,loyalty:0.03,md:true,rhtra:false,months:12},
 ];
+const PENDING = [
+  {provider:"ENERWAVE",name:"SMART",color:"YELLOW",months:12,standing:5},
+  {provider:"ENERWAVE",name:"Smart Zero",color:"YELLOW",months:12,standing:0},
+  {provider:"NRG",name:"nrg prime 4U",color:"YELLOW",months:null,standing:2.5},
+  {provider:"NRG",name:"nrg on time 4U",color:"YELLOW",months:null,standing:5},
+  {provider:"NRG",name:"nrg @ cost+",color:"YELLOW",months:null,standing:7.1},
+  {provider:"NRG",name:"nrg hybrid 50-50",color:"YELLOW",months:12,standing:6},
+  {provider:"NRG",name:"nrg free",color:"YELLOW",months:null,standing:0},
+  {provider:"NRG",name:"nrg smart start",color:"YELLOW",months:null,standing:9.9},
+  {provider:"SOLAR ENERGY",name:"Οικιακό S1",color:"YELLOW",months:null,standing:0},
+  {provider:"SOLAR ENERGY",name:"Οικιακό S1+",color:"YELLOW",months:null,standing:4.5},
+  {provider:"SOLAR ENERGY",name:"Οικιακό S1Ν",color:"YELLOW",months:null,standing:0},
+  {provider:"VOLTON",name:"Volton Yellow Zero",color:"YELLOW",months:12,standing:0},
+  {provider:"VOLTON",name:"Volton Yellow Standard",color:"YELLOW",months:12,standing:9.9},
+  {provider:"VOLTON",name:"Volton Stay & Win_v2",color:"YELLOW",months:24,standing:6.9,benefit:{"type":"BILL_CREDIT","valueEur":120,"note":"Η τιμή του Ιουνίου 2026 θα ανακοινωθεί τον Ιούλιο 2026. Στο πλαίσιο προωθητικής "}},
+  {provider:"VOLTON",name:"Volton Yellow Simple_v3",color:"YELLOW",months:12,standing:4.9,benefit:{"type":"BILL_CREDIT","valueEur":30,"note":"Η τιμή του Ιουνίου 2026 θα ανακοινωθεί τον Ιούλιο 2026. Στο πλαίσιο προωθητικής "}},
+  {provider:"ΕΛΙΝΟΙΛ",name:"Power On! Home Zero",color:"YELLOW",months:12,standing:0},
+  {provider:"ΖΕΝΙΘ",name:"My Pet My Home",color:"YELLOW",months:24,standing:4.5},
+  {provider:"ΖΕΝΙΘ",name:"Power Home Go Electric Plus",color:"YELLOW",months:12,standing:5},
+  {provider:"ΖΕΝΙΘ",name:"Power Home Go Electric Plus",color:"YELLOW",months:12,standing:5},
+  {provider:"ΖΕΝΙΘ",name:"Power Home Select",color:"YELLOW",months:12,standing:5},
+  {provider:"ΖΕΝΙΘ",name:"Power Home Care",color:"YELLOW",months:12,standing:10.9},
+  {provider:"ΖΕΝΙΘ",name:"Power Home Save 3.0",color:"YELLOW",months:12,standing:5},
+  {provider:"ΖΕΝΙΘ",name:"Power Home Light",color:"YELLOW",months:12,standing:0.99},
+  {provider:"ΗΡΩΝ",name:"DOUBLE GENEROUS HOME",color:"YELLOW",months:12,standing:5.5},
+  {provider:"ΗΡΩΝ",name:"ECO GENEROUS HOME",color:"YELLOW",months:12,standing:6.5},
+  {provider:"ΗΡΩΝ",name:"SOLAR GENEROUS HOME",color:"YELLOW",months:12,standing:5.5},
+  {provider:"ΗΡΩΝ",name:"Yellow Free Student",color:"YELLOW",months:12,standing:0,benefit:{"type":"GIFT","valueEur":20,"note":"Δώρο Εγγραφής 20€. Το Πρόγραμμα προσφέρεται μόνο σε φοιτητές με την επίδειξη φοι"}},
+  {provider:"ΗΡΩΝ",name:"PROTECT 4 HOME",color:"YELLOW",months:12,standing:5.5},
+  {provider:"ΗΡΩΝ",name:"YELLOW BENEFIT HOME",color:"YELLOW",months:12,standing:5.5},
+  {provider:"ΗΡΩΝ",name:"YELLOW PLUS HOME",color:"YELLOW",months:12,standing:9.5,benefit:{"type":"FREE_KWH","note":"Δωρεάν οι πρώτες 30 kWh ανά μήνα.Η Τελική Τιμή Προμήθειας Ιουνίου 2026 θα ανακοι"}},
+  {provider:"ΗΡΩΝ",name:"HAPPY HOUR FOR ALL HOME",color:"YELLOW",months:12,standing:0},
+  {provider:"ΗΡΩΝ",name:"Yellow free HOME 2",color:"YELLOW",months:12,standing:0},
+  {provider:"ΦΥΣΙΚΟ ΑΕΡΙΟ ΕΛΛΗΝΙΚΗ ΕΤΑΙΡΙΑ ΕΝΕΡΓΕΙΑΣ",name:"MAXI Home",color:"YELLOW",months:24,standing:5},
+  {provider:"ΦΥΣΙΚΟ ΑΕΡΙΟ ΕΛΛΗΝΙΚΗ ΕΤΑΙΡΙΑ ΕΝΕΡΓΕΙΑΣ",name:"Ρεύµα MAXI Home 10",color:"YELLOW",months:12,standing:5},
+];
+const GOLD = [{"id":"δεη-my-home-online-06.26","monthly":57.64},{"id":"nrg-nrg-adjust-1.0-promo","monthly":58.59},{"id":"ελινοιλ-ειδικό","monthly":59.47}];
+
 
 /* ---- Deterministic core (faithful port of src/core/calculator.ts + ranker.ts) ---- */
 function supplyEnergy(t, kwh, onTime){
@@ -219,6 +293,10 @@ function evaluate(t,p,reg){
   if(cost.isLowerBound) flags.push({t:"≥ κάτω όριο: "+cost.unknownCostFields.join(", ")+" ανεπιβεβαίωτο",k:"warn"});
   else if(t.standing===0) flags.push({t:"μηδενικό πάγιο",k:""});
   if(t.months==null) flags.push({t:"αορίστου",k:""});
+  // Feature 004 facts (facts only — no score)
+  if(t.benefit) flags.push({t:benefitLabel(t.benefit),k:""});
+  if(t.tiers && t.tiers.length) flags.push({t:"κλιμακωτή χρέωση",k:""});
+  if(t.zone==="DAY_NIGHT") flags.push({t:"διζωνικό",k:""});
   return {t,cost,eligible:excl.length===0,excl,flags};
 }
 function rank(tariffs,p,reg){
@@ -233,24 +311,29 @@ function rank(tariffs,p,reg){
 /* ---- Format (Greek) ---- */
 const eur=n=>n.toFixed(2).replace(".",",")+"€";
 const kwhp=n=>n.toFixed(5).replace(".",",");
+function benefitLabel(b){
+  const kind=b.type==="GIFT"?"δώρο":b.type==="CASHBACK"?"επιστροφή":b.type==="BILL_CREDIT"?"πίστωση":"δωρεάν kWh";
+  return b.valueEur!=null?kind+" "+b.valueEur+"€":kind;
+}
 
-/* ---- Self-test: the browser copy must match the tested CLI numbers ---- */
+/* ---- Self-test: the browser copy must match the tested CLI numbers (Constitution II) ----
+   GOLD is generated from the real core at 254 kWh / 8 kVA; PENDING must never be rankable. */
 (function selftest(){
-  const cur=TARIFFS.find(x=>x.id===CURRENT_ID);
-  const checks=[
-    ["Protergia @228", calcMonthly(cur,{kwh:228,kva:8,onTime:true},REG).monthly, 48.96],
-    ["EUNICE @254", calcMonthly(TARIFFS[1],{kwh:254,kva:8,onTime:true},REG).monthly, 36.30],
-    ["SolarS1 @254", calcMonthly(TARIFFS[2],{kwh:254,kva:8,onTime:true},REG).monthly, 37.39],
-    ["Protergia @254", calcMonthly(cur,{kwh:254,kva:8,onTime:true},REG).monthly, 52.85],
-  ];
-  const fails=checks.filter(([n,got,exp])=>Math.abs(got-exp)>0.05);
-  if(fails.length){
+  const checks=GOLD.map(g=>{
+    const t=TARIFFS.find(x=>x.id===g.id);
+    return [g.id, t?calcMonthly(t,{kwh:254,kva:8,onTime:true},REG).monthly:NaN, g.monthly];
+  });
+  const fails=checks.filter(([n,got,exp])=>!(Math.abs(got-exp)<=0.05));
+  // A price-pending tariff must be parked, never in the rankable set.
+  const leaked = PENDING.some(p=>TARIFFS.some(t=>t.provider===p.provider && t.name===p.name));
+  if(fails.length || leaked){
     const b=document.getElementById("selftest");
     b.style.display="block";
-    b.textContent="⚠ Σφάλμα self-test: ο υπολογισμός αποκλίνει από τον ελεγμένο πυρήνα ("+
-      fails.map(f=>f[0]+": "+f[1].toFixed(2)+"≠"+f[2]).join(", ")+"). Μην εμπιστεύεσαι τα αποτελέσματα.";
-    console.error("SELF-TEST FAILED", fails);
-  } else { console.log("self-test ok", checks.map(c=>c[0])); }
+    b.textContent="⚠ Σφάλμα self-test: "+(leaked?"τιμολόγιο χωρίς τιμή μπήκε στην κατάταξη. ":"")+
+      (fails.length?"ο υπολογισμός αποκλίνει από τον ελεγμένο πυρήνα ("+
+      fails.map(f=>f[0]+": "+f[1].toFixed(2)+"≠"+f[2]).join(", ")+"). ":"")+"Μην εμπιστεύεσαι τα αποτελέσματα.";
+    console.error("SELF-TEST FAILED", {fails, leaked});
+  } else { console.log("self-test ok", checks.length+" gold numbers + pending-parked"); }
 })();
 
 /* ---- Render ---- */
@@ -341,6 +424,25 @@ function render(p){
     secX.innerHTML=`<div class="subhead"><h3>Εκτός κριτηρίων</h3><span class="rule"></span></div>`;
     excluded.forEach((r,i)=>secX.appendChild(rowEl(r,i)));
     out.appendChild(secX);
+  }
+
+  /* price-pending — surfaced separately, NEVER ranked (Constitution IV/V) */
+  if(PENDING.length){
+    const secP=document.createElement("div");
+    secP.innerHTML=`<div class="subhead"><h3>Τιμή αναμένεται (${PENDING.length})</h3><span class="rule"></span></div>`+
+      `<p class="hint">Η ΡΑΑΕΥ δεν έχει δημοσιεύσει ακόμη τιμή μήνα γι' αυτά — δεν κατατάσσονται.</p>`;
+    PENDING.forEach(pt=>{
+      const dur=pt.months==null?"αορίστου":pt.months+" μήνες";
+      const facts=[pt.standing===0?"μηδενικό πάγιο":null, pt.benefit?benefitLabel(pt.benefit):null].filter(Boolean);
+      const el=document.createElement("div"); el.className="row";
+      el.innerHTML=`<div class="who"><span class="chip ${pt.color}" title="${pt.color}"></span>
+        <span style="min-width:0"><span class="nm">${pt.provider} · ${pt.name}</span><br>
+        <span class="pv tnum">${dur}</span></span></div>
+        <div class="amt"><div class="m tnum" style="color:var(--muted)">—</div></div>
+        <div class="flags">${facts.map(f=>`<span class="flag">${f}</span>`).join("")}</div>`;
+      secP.appendChild(el);
+    });
+    out.appendChild(secP);
   }
 
   /* staleness + verify */

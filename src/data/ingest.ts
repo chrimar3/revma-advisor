@@ -9,7 +9,12 @@
  */
 
 import { saveTariffs } from "./store.ts";
-import { parseRaaeyHtml, normaliseRaaeyRow } from "./raaey.ts";
+import {
+  parseRaaeyHtml,
+  normaliseRaaeyRow,
+  parseEnergycostMarket,
+  type EnergycostFixture,
+} from "./raaey.ts";
 import type { Tariff } from "../domain/types.ts";
 import seed from "../../data/tariffs.seed.json" with { type: "json" };
 
@@ -64,12 +69,48 @@ export async function refresh(opts: { live?: boolean } = {}): Promise<{
   return { source, count: tariffs.length, asOf };
 }
 
-// CLI: `bun run src/data/ingest.ts [--live]`
+/**
+ * Promote a browser-captured month (`oikiako-YYYY-MM.full.json`) into the cache.
+ * Validates that it parses into a sane market (rankable > 0, counts reconcile) before
+ * writing — refuses junk (fail closed). The capture itself should live in
+ * `samples/raaey/` where `loadMarket` discovers it; this records the rankable set + asOf.
+ */
+export async function promoteCapture(file: string): Promise<{
+  rankable: number;
+  pending: number;
+  asOf: string;
+}> {
+  const fix = (await Bun.file(file).json()) as EnergycostFixture & {
+    capturedFor: string;
+    count?: number;
+  };
+  const { rankable, pending } = parseEnergycostMarket(fix, fix.capturedFor);
+  if (rankable.length === 0) throw new Error(`${file}: no rankable tariffs — refusing to promote`);
+  if (fix.count != null && rankable.length + pending.length !== fix.count)
+    throw new Error(`${file}: row count mismatch (${rankable.length}+${pending.length} ≠ ${fix.count})`);
+  await saveTariffs(rankable, { source: "raaey", asOf: fix.capturedFor });
+  return { rankable: rankable.length, pending: pending.length, asOf: fix.capturedFor };
+}
+
+// CLI: `bun run src/data/ingest.ts [--live | --from-capture <file>]`
 if (import.meta.main) {
-  const live = process.argv.includes("--live") || process.argv.includes("--refresh");
-  const { source, count } = await refresh({ live });
-  console.error(
-    `[ingest] cached ${count} tariffs from ${source}` +
-      (source === "seed" ? "  (live unavailable → seed snapshot, June 2026)" : ""),
-  );
+  const capIdx = process.argv.indexOf("--from-capture");
+  if (capIdx >= 0) {
+    const file = process.argv[capIdx + 1];
+    if (!file) {
+      console.error("Usage: bun run refresh -- --from-capture <oikiako-YYYY-MM.full.json>");
+      process.exit(1);
+    }
+    const { rankable, pending, asOf } = await promoteCapture(file);
+    console.error(
+      `[ingest] promoted capture ${asOf}: ${rankable} rankable + ${pending} price-pending → cache`,
+    );
+  } else {
+    const live = process.argv.includes("--live") || process.argv.includes("--refresh");
+    const { source, count } = await refresh({ live });
+    console.error(
+      `[ingest] cached ${count} tariffs from ${source}` +
+        (source === "seed" ? "  (live unavailable → seed snapshot, June 2026)" : ""),
+    );
+  }
 }

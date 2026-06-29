@@ -9,7 +9,8 @@
  */
 
 import type { Advisor, NarrativeContext } from "./provider.ts";
-import type { Profile, RankedResult } from "../domain/types.ts";
+import type { Profile, RankedResult, Tariff, WelcomeBenefit } from "../domain/types.ts";
+import type { PendingTariff } from "../data/raaey.ts";
 import { fmtEur, fmtKwhPrice } from "../core/format.ts";
 
 export class DeterministicAdvisor implements Advisor {
@@ -83,6 +84,8 @@ export class DeterministicAdvisor implements Advisor {
     lines.push("\n### Πλήρης κατάταξη");
     lines.push(rankTable(ranked, profile));
 
+    if (ctx.pending && ctx.pending.length) lines.push("\n" + pendingBlock(ctx.pending));
+
     lines.push(
       "\n> ⚠️ **Επιβεβαίωσε πάντα** την τρέχουσα τιμή στο επίσημο εργαλείο της ΡΑΑΕΥ " +
         "(energycost.gr / invoices.rae.gr) πριν αλλάξεις πάροχο. Οι τιμές με **+ΜΔ** είναι floors, " +
@@ -139,9 +142,46 @@ function rankTable(ranked: RankedResult[], profile: Profile): string {
     const pagio = t.standingChargePerMonth == null ? "[;]" : fmtEur(t.standingChargePerMonth);
     const floor = r.cost.isFloor ? " (floor)" : "";
     const elig = r.eligible ? "" : " ❌ " + r.exclusionReasons.join(", ");
-    return `| ${i + 1} | ${t.provider} ${t.name} | ${t.color} | ${fmtKwhPrice(r.cost.effectivePricePerKwh)} | ${pagio} | ${fmtEur(r.cost.monthlyTotal)}${floor} | ${fmtEur(r.cost.annualTotal)} | ${(r.flags.join(" · ") + elig).trim() || "—"} |`;
+    const notes = ([...r.flags, ...factTags(t)].join(" · ") + elig).trim() || "—";
+    return `| ${i + 1} | ${t.provider} ${t.name} | ${t.color} | ${fmtKwhPrice(r.cost.effectivePricePerKwh)} | ${pagio} | ${fmtEur(r.cost.monthlyTotal)}${floor} | ${fmtEur(r.cost.annualTotal)} | ${notes} |`;
   });
   return [head, ...rows].join("\n") + `\n\n_Στα ${profile.kwhPerMonth} kWh/μήνα, ${profile.kvaPower} kVA, ${profile.onTimePayment ? "με" : "χωρίς"} έκπτωση συνέπειας._`;
+}
+
+/** Greek labels for non-cost facts surfaced on a row (facts only — no score). */
+function welcomeBenefitLabel(b: WelcomeBenefit): string {
+  const kind =
+    b.type === "GIFT" ? "δώρο" :
+    b.type === "CASHBACK" ? "επιστροφή" :
+    b.type === "BILL_CREDIT" ? "πίστωση" :
+    "δωρεάν kWh";
+  return b.valueEur != null ? `${kind} ${b.valueEur}€` : kind;
+}
+
+function factTags(t: Tariff): string[] {
+  const tags: string[] = [];
+  if (t.welcomeBenefit) tags.push(welcomeBenefitLabel(t.welcomeBenefit));
+  if (t.tiers && t.tiers.length) tags.push("κλιμακωτή χρέωση");
+  if (t.zone === "DAY_NIGHT") tags.push("διζωνικό");
+  return tags;
+}
+
+/** The «Τιμή αναμένεται» block — price-pending tariffs, surfaced but never ranked. */
+function pendingBlock(pending: PendingTariff[]): string {
+  const head =
+    `### Τιμή αναμένεται (${pending.length})\n` +
+    `> Η ΡΑΑΕΥ δεν έχει δημοσιεύσει ακόμη τιμή μήνα γι' αυτά — δεν κατατάσσονται.\n\n` +
+    `| Πάροχος / Πρόγραμμα | Τύπος | Διάρκεια | Σημειώσεις |\n` +
+    `|---|---|---|---|`;
+  const rows = pending.map((p) => {
+    const dur = p.contractMonths == null ? "αορίστου" : `${p.contractMonths} μήνες`;
+    const facts = [
+      p.standingChargePerMonth === 0 ? "μηδενικό πάγιο" : null,
+      p.welcomeBenefit ? welcomeBenefitLabel(p.welcomeBenefit) : null,
+    ].filter(Boolean).join(" · ") || "—";
+    return `| ${p.provider} ${p.name} | ${p.color} | ${dur} | ${facts} |`;
+  });
+  return [head, ...rows].join("\n");
 }
 
 function matchNum(text: string, re: RegExp): number | null {

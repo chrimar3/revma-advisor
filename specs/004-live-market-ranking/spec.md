@@ -1,7 +1,7 @@
 # Feature 004 — Live-market ranking & price-pending honesty
 
 *Spec Kit `spec.md` — WHAT/WHY. No technology choices here. Depends on Features 001 & 003.*
-**Status:** Ready for plan
+**Status:** Implemented 2026-06-29 — 62 tests green, CLI≡web self-test green.
 
 ## Why
 Feature 003 built and validated a parser for the real ΡΑΑΕΥ market (47 rankable + 34 price-pending of 81), but the advisor still ranks the **11-tariff curated seed**. To be whole-of-market and trustworthy, `advise`/`demo`/web must rank the **real** market — and must handle, visibly and honestly, the ~40% of tariffs whose monthly price isn't published yet. Surfacing those as a quiet "price pending" list (never as a winner) is the feature's whole point.

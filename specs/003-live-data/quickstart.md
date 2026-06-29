@@ -27,6 +27,7 @@ The live source is WAF-protected + JS-rendered, so a headless fetch can't read i
 1. Open the residential-electricity calculator on energycost.gr in a real browser.
 2. Extract the `#billing_table` rows (provider, name, `color_*` class, base/discount πάγιο + price, conditions, contract, notes) into `samples/raaey/oikiako-YYYY-MM.full.json` using the `fields` order in [data-model](./data-model.md).
 3. Verify byte-fidelity (hash the JSON at capture time and on disk — they must match), then `bun test src/data/`.
+4. Validate & promote it (Feature 004): `bun run refresh -- --from-capture samples/raaey/oikiako-YYYY-MM.full.json` — parses the market, refuses junk (fail closed), and writes the rankable set + `asOf` to the cache. `loadMarket` then ranks it (the newest committed `*.full.json` wins), with price-pending tariffs parked in «Τιμή αναμένεται».
 
 ## Honesty checks (the point of the feature)
 - Price-pending tariffs (`«Η τιμή δεν είναι ακόμα γνωστή»`) appear in `pending`, **never** in `rankable`. *(Constitution IV/V)*

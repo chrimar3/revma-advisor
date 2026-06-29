@@ -10,12 +10,17 @@
  */
 
 import type { Profile, RankedResult, RegulatedCharges } from "../domain/types.ts";
+import type { PendingTariff } from "../data/raaey.ts";
 
 export interface NarrativeContext {
   profile: Profile;
   ranked: RankedResult[];
   regulated: RegulatedCharges;
   currentTariffId?: string;
+  /** Price-pending tariffs — surfaced in a separate block, never ranked (Feature 004). */
+  pending?: PendingTariff[];
+  /** Publication month of the ranked market (YYYY-MM). */
+  asOf?: string;
 }
 
 export interface Advisor {
